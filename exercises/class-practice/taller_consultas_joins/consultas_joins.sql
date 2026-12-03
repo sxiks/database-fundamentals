@@ -5,9 +5,12 @@
 -- Tablas: productos, categorias, marcas
 --==========================
 
-
-
-
+SELECT p.precio, p.nombre AS producto, c.nombre AS categoria, m.nombre AS marca
+FROM productos p
+INNER JOIN categorias c ON c.id = p.categoria_id
+INNER JOIN marcas m ON m.id = p.marca_id
+ORDER BY p.precio DESC
+LIMIT 20;
 
 --==========================
 -- Consulta 02 - INNER JOIN
@@ -15,8 +18,10 @@
 -- Tablas: pedidos, clientes
 --==========================
 
-
-
+SELECT p.numero_pedido, c.nombre AS cliente, c.ciudad, p.total
+FROM pedidos p
+INNER JOIN clientes c ON p.cliente_id = c.id
+WHERE p.estado = 'entregado'
 
 --==========================
 -- Consulta 03 - INNER JOIN
@@ -24,7 +29,11 @@
 -- Tablas: pedido_detalles, pedidos, productos
 --==========================
 
-
+SELECT pe.numero_pedido, pr.nombre AS producto, pd.cantidad AS cantidad, pd.subtotal AS subtotal
+FROM pedido_detalles pd
+INNER JOIN pedidos pe ON pe.id = pd.pedido_id
+INNER JOIN productos pr ON pr.id = pd.producto_id
+WHERE pe.pagado = 1
 
 --==========================
 -- Consulta 04 - INNER JOIN
@@ -32,6 +41,11 @@
 -- Tablas: productos_favoritos, clientes, productos
 --==========================
 
+SELECT c.nombre AS cliente, p.nombre AS producto, c.ciudad AS ciudad
+FROM productos_favoritos pf
+INNER JOIN productos p ON p.id = pf.producto_id
+INNER JOIN clientes c ON c.id = pf.cliente_id
+WHERE c.ciudad = 'Cali'
 
 --==========================
 -- Consulta 05 - INNER JOIN
@@ -47,6 +61,10 @@
 -- Tablas: categorias, productos
 --==========================
 
+SELECT c.id, c.nombre
+FROM categorias c
+LEFT JOIN productos p ON p.categoria_id = c.id
+WHERE p.id IS NULL
 
 
 --==========================
@@ -87,7 +105,10 @@
 -- Tablas: pedidos, clientes
 --==========================
 
-
+SELECT mp.id, mp.nombre AS metodos_pago
+FROM pedidos p
+RIGHT JOIN metodos_pago mp ON mp.id = p.metodo_pago_id
+WHERE p.id IS NULL
 
 --==========================
 -- Consulta 12 - RIGHT JOIN
