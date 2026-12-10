@@ -5,7 +5,11 @@
 -- Tablas: productos, categorias, marcas
 --==========================
 
-SELECT p.precio, p.nombre AS producto, c.nombre AS categoria, m.nombre AS marca
+SELECT 
+    p.precio,
+    p.nombre AS producto,
+    c.nombre AS categoria,
+    m.nombre AS marca
 FROM productos p
 INNER JOIN categorias c ON c.id = p.categoria_id
 INNER JOIN marcas m ON m.id = p.marca_id
@@ -18,7 +22,10 @@ LIMIT 20;
 -- Tablas: pedidos, clientes
 --==========================
 
-SELECT p.numero_pedido, c.nombre AS cliente, c.ciudad, p.total
+SELECT 
+    p.numero_pedido,
+    c.nombre AS cliente,
+    c.ciudad, p.total
 FROM pedidos p
 INNER JOIN clientes c ON p.cliente_id = c.id
 WHERE p.estado = 'entregado'
@@ -29,7 +36,11 @@ WHERE p.estado = 'entregado'
 -- Tablas: pedido_detalles, pedidos, productos
 --==========================
 
-SELECT pe.numero_pedido, pr.nombre AS producto, pd.cantidad AS cantidad, pd.subtotal AS subtotal
+SELECT 
+    pe.numero_pedido,
+    pr.nombre AS producto,
+    pd.cantidad AS cantidad,
+    pd.subtotal AS subtotal
 FROM pedido_detalles pd
 INNER JOIN pedidos pe ON pe.id = pd.pedido_id
 INNER JOIN productos pr ON pr.id = pd.producto_id
@@ -41,7 +52,10 @@ WHERE pe.pagado = 1
 -- Tablas: productos_favoritos, clientes, productos
 --==========================
 
-SELECT c.nombre AS cliente, p.nombre AS producto, c.ciudad AS ciudad
+SELECT 
+    c.nombre AS cliente,
+    p.nombre AS producto,
+    c.ciudad AS ciudad
 FROM productos_favoritos pf
 INNER JOIN productos p ON p.id = pf.producto_id
 INNER JOIN clientes c ON c.id = pf.cliente_id
@@ -53,7 +67,10 @@ WHERE c.ciudad = 'Cali'
 -- Tablas: promociones, promocion_productos, productos
 --==========================
 
-SELECT pr.nombre AS promocion, pr.porcentaje, p.nombre AS producto
+SELECT 
+    pr.nombre AS promocion,
+    pr.porcentaje,
+    p.nombre AS producto
 FROM promocion_productos pp
 INNER JOIN productos p ON pp.producto_id = p.id
 INNER JOIN promociones pr ON pp.promocion_id = pr.id
@@ -66,7 +83,9 @@ ORDER BY pr.porcentaje ASC
 -- Tablas: categorias, productos
 --==========================
 
-SELECT c.id, c.nombre
+SELECT 
+    c.id,
+    c.nombre
 FROM categorias c
 LEFT JOIN productos p ON p.categoria_id = c.id
 WHERE p.id IS NULL
@@ -77,7 +96,10 @@ WHERE p.id IS NULL
 -- Tablas: clientes, pedidos
 --==========================
 
-SELECT c.nombre AS cliente, c.email AS correo, c.ciudad
+SELECT 
+    c.nombre AS cliente,
+    c.email AS correo,
+    c.ciudad
 FROM clientes c
 LEFT JOIN pedidos p ON p.cliente_id = c.id
 WHERE p.id IS NULL
@@ -90,7 +112,10 @@ LIMIT 20;
 -- Tablas: productos, pedido_detalles, categorias
 --==========================
 
-SELECT pr.sku AS SKU, pr.nombre AS producto, c.nombre AS categoria
+SELECT 
+    pr.sku AS SKU,
+    pr.nombre AS producto,
+    c.nombre AS categoria
 FROM productos pr
 LEFT JOIN pedido_detalles pd ON pd.producto_id = pr.id
 LEFT JOIN categorias c ON pr.categoria_id = c.id
@@ -121,7 +146,9 @@ WHERE pd.id IS NULL
 -- Tablas: pedidos, clientes
 --==========================
 
-SELECT mp.id, mp.nombre AS metodos_pago
+SELECT 
+    mp.id,
+    mp.nombre AS metodos_pago
 FROM pedidos p
 RIGHT JOIN metodos_pago mp ON mp.id = p.metodo_pago_id
 WHERE p.id IS NULL
