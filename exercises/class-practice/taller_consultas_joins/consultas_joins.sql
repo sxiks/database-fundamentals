@@ -53,7 +53,12 @@ WHERE c.ciudad = 'Cali'
 -- Tablas: promociones, promocion_productos, productos
 --==========================
 
-
+SELECT pr.nombre AS promocion, pr.porcentaje, p.nombre AS producto
+FROM promocion_productos pp
+INNER JOIN productos p ON pp.producto_id = p.id
+INNER JOIN promociones pr ON pp.promocion_id = pr.id
+WHERE pr.porcentaje >= 30
+ORDER BY pr.porcentaje ASC
 
 --==========================
 -- Consulta 06 - LEFT JOIN
@@ -66,19 +71,30 @@ FROM categorias c
 LEFT JOIN productos p ON p.categoria_id = c.id
 WHERE p.id IS NULL
 
-
 --==========================
 -- Consulta 07 - LEFT JOIN
 -- Ventas quiere reactivar clientes: ¿qué clientes nunca han hecho un pedido? Muestra nombre, correo y ciudad (20 primeros).
 -- Tablas: clientes, pedidos
 --==========================
 
+SELECT c.nombre AS cliente, c.email AS correo, c.ciudad
+FROM clientes c
+LEFT JOIN pedidos p ON p.cliente_id = c.id
+WHERE p.id IS NULL
+ORDER BY c.id ASC
+LIMIT 20;
 
 --==========================
 -- Consulta 08 - LEFT JOIN
 -- ¿Qué productos nunca se han vendido? Muestra SKU, nombre y el nombre de su categoría (si la tiene).
 -- Tablas: productos, pedido_detalles, categorias
 --==========================
+
+SELECT pr.sku AS SKU, pr.nombre AS producto, c.nombre AS categoria
+FROM productos pr
+LEFT JOIN pedido_detalles pd ON pd.producto_id = pr.id
+LEFT JOIN categorias c ON pr.categoria_id = c.id
+WHERE pd.id IS NULL
 
 
 --==========================
@@ -116,7 +132,12 @@ WHERE p.id IS NULL
 -- Tablas: pedidos, metodos_pago
 --==========================
 
-
+SELECT
+    mp.id,
+    mp.nombre AS metodo_pago
+FROM pedidos p
+RIGHT JOIN metodos_pago mp ON p.metodo_pago_id = mp.id
+WHERE p.id IS NULL;
 
 --==========================
 -- Consulta 13 - RIGHT JOIN
@@ -124,8 +145,14 @@ WHERE p.id IS NULL
 -- Tablas: productos, marcas
 --==========================
 
-
-
+SELECT
+    m.id,
+    m.nombre AS marca
+FROM productos p
+RIGHT JOIN marcas m ON p.marca_id = m.id
+WHERE p.id IS NULL
+ORDER BY m.id ASC
+LIMIT 20;
 
 --==========================
 -- Consulta 14 - RIGHT JOIN
@@ -143,7 +170,6 @@ WHERE p.id IS NULL
 
 
 
-
 --==========================
 -- Consulta 16 - CROSS JOIN
 -- Para probar el checkout, genera todas las combinaciones posibles de método de pago × método de envío.
@@ -151,9 +177,14 @@ WHERE p.id IS NULL
 -- Tablas: metodos_pago, metodos_envio
 --==========================
 
-
-
-
+SELECT
+    mp.nombre AS pago,
+    me.nombre AS envio,
+    me.costo
+FROM metodos_pago mp
+CROSS JOIN metodos_envio me
+ORDER BY mp.id, me.id
+LIMIT 20;
 
 --==========================
 -- Consulta 17 - CROSS JOIN
@@ -161,8 +192,22 @@ WHERE p.id IS NULL
 -- Tablas: categorias, marcas
 --==========================
 
-
-
+SELECT
+	c.nombre AS Categoria,
+	m.nombre AS Marca
+FROM (
+	SELECT id, nombre
+	FROM categorias
+	ORDER BY id ASC
+	LIMIT 5
+) AS c
+CROSS JOIN (
+	SELECT id, nombre
+	FROM marcas
+	ORDER BY id ASC
+	LIMIT 4
+) AS m
+ORDER BY c.id, m.id ASC;
 
 --==========================
 -- Consulta 18 - CROSS JOIN
@@ -171,7 +216,24 @@ WHERE p.id IS NULL
 -- Tablas: roles, pedidos (estados distintos)
 --==========================
 
+SELECT
+	p.estado AS Estado,
+	r.nombre AS Rol
+FROM (
+	SELECT id, nombre
+	FROM roles
+	ORDER BY id ASC
+) AS r
+CROSS JOIN (
+    SELECT DISTINCT estado FROM pedidos
+) AS p
+ORDER BY r.nombre, p.estado;
 
+SELECT COUNT(*) AS total_combinaciones
+FROM roles r
+CROSS JOIN (
+    SELECT DISTINCT estado FROM pedidos
+) AS p
 
 --==========================
 -- Consulta 19 - CROSS JOIN
@@ -179,6 +241,18 @@ WHERE p.id IS NULL
 -- Tablas: clientes (ciudades distintas), metodos_envio
 --==========================
 
+SELECT
+    c.ciudad,
+    me.nombre AS metodo_envio,
+    me.costo
+FROM (
+    SELECT DISTINCT ciudad
+    FROM clientes
+    WHERE ciudad IS NOT NULL
+) AS c
+CROSS JOIN metodos_envio me
+WHERE me.costo <= 5000
+ORDER BY c.ciudad ASC, me.costo ASC;
 
 --==========================
 -- Consulta 20 - CROSS JOIN
@@ -194,7 +268,23 @@ WHERE p.id IS NULL
 -- Tablas: categorias, productos
 --==========================
 
+SELECT
+    c.nombre AS categoria,
+    p.nombre AS producto,
+    'Categoría sin productos' AS estado
+FROM categorias c
+LEFT JOIN productos p ON p.categoria_id = c.id
+WHERE p.id IS NULL
 
+UNION
+
+SELECT
+    c.nombre AS categoria,
+    p.nombre AS producto,
+    'Producto sin categoría' AS estado
+FROM categorias c
+RIGHT JOIN productos p ON p.categoria_id = c.id
+WHERE c.id IS NULL;
 
 --==========================
 -- Consulta 22 - FULL JOIN (emulado)
@@ -202,6 +292,29 @@ WHERE p.id IS NULL
 -- Tablas: clientes, pedidos
 --==========================
 
+SELECT
+    c.id AS cliente_id,
+    c.nombre AS cliente,
+    p.id AS pedido_id,
+    p.numero_pedido,
+    'Cliente sin pedidos' AS tipo_huerfano
+FROM clientes c
+LEFT JOIN pedidos p ON p.cliente_id = c.id
+WHERE p.id IS NULL
+
+UNION
+
+SELECT
+    c.id AS cliente_id,
+    c.nombre AS cliente,
+    p.id AS pedido_id,
+    p.numero_pedido,
+    'Pedido sin cliente' AS tipo_huerfano
+FROM clientes c
+RIGHT JOIN pedidos p ON p.cliente_id = c.id
+WHERE c.id IS NULL
+
+LIMIT 30;
 
 --==========================
 -- Consulta 23 - FULL JOIN (emulado)
@@ -209,6 +322,7 @@ WHERE p.id IS NULL
 -- Muestra solo cuántas filas resultan.
 -- Tablas: marcas, productos
 --==========================
+
 
 
 --==========================
@@ -252,7 +366,6 @@ WHERE p.id IS NULL
 
 
 
-
 --==========================
 -- Consulta 29 - Adicionales
 -- Subconsulta correlacionada: ¿qué productos cuestan más que el promedio de su propia categoría?
@@ -268,3 +381,4 @@ WHERE p.id IS NULL
 -- Cuenta cuántos productos hay de cada clase.
 -- Tablas: productos
 --==========================
+
